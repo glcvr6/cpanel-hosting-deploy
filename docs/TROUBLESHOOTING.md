@@ -76,3 +76,36 @@ It never falls back to `process.cwd()`, because that can be Cursor's installatio
 **Cause:** By design, partial-success paths advance the local or remote baseline only for files that completed successfully. Failed items remain detectable on the next status/plan pass.
 
 **What to do:** Re-run status, review the failed list, fix the underlying transfer error, then sync/deploy the remaining items explicitly.
+
+## Another operation is already running
+
+**Symptom:** Deploy, upload, sync, download, or workspace-setup fails with `Another cPanel Hosting Deploy operation is already running`.
+
+**Cause:** When Protection enables `locks`, mutating workflows share `.hosting/operation.lock`. The lock stores PID + `lockId`. A live owner blocks newcomers; a dead owner (`ESRCH`) can be cleared automatically. Manifest and connections-store locks always apply even when Protection is `OFF`.
+
+**What to do:**
+
+- Wait for the other Cursor/MCP operation to finish.
+- If the recorded PID is gone and the error still mentions invalid lock metadata, remove `.hosting/operation.lock` only after confirming no deploy/sync/download is active.
+- Do not delete `connections-store.lock` under `%APPDATA%/cPanel Hosting Deploy` while editing connections.
+
+## Confirmation keyword rejected
+
+**Symptom:** Sync/deploy/upload returns that a specific confirmation value is required, or Protection asks for `OVERWRITE` again.
+
+**Cause:** Keywords are exact workflow strings, not free-form approvals. Common requirements:
+
+- `OVERWRITE` — deploy/upload when Protection guards remote overwrites
+- `DELETE` — explicit remote delete for a local `DELETED` path during deploy
+- `OVERWRITE_LOCAL` / `DELETE_LOCAL` — remote-sync of `REMOTE CHANGED` / `REMOTE DELETED`
+- `confirmationToken` — download second step (not a keyword; must match the preview)
+
+**What to do:** Re-run the preview/`confirm=false` call, show the fresh plan, then resubmit with the exact keyword from `docs/COMMANDS.md`. Never reuse a download token after mappings or workspace change.
+
+## Workspace setup refuses local folder
+
+**Symptom:** `cpanel_workspace_setup` errors with `Local target is not empty` or rejects the remote root mapping.
+
+**Cause:** Onboarding only fills missing or empty local directories and never overwrites an existing project. Remote paths must be under (not equal to) the connection `remoteRoot`.
+
+**What to do:** Use an empty local folder for first-time pull, or map an existing project with `/cpanel-hosting-connections` and use `cpanel_download` / remote sync for subsequent updates.

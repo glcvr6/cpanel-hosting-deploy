@@ -51,17 +51,20 @@ Local and remote status compare only paths that belong to **currently enabled** 
 
 ## Persisted state and concurrency
 
-The plugin uses several local state files under the workspace `.hosting` directory. State writes use atomic temporary-file replacement. Read-modify-write transactions that can be touched by concurrent MCP processes are serialized with dedicated locks.
+State lives in two places:
 
-Important protected state includes:
+1. **Shared connection store** (outside the project): `%APPDATA%/cPanel Hosting Deploy/connections.json` on Windows (`APPDATA`, else `~/AppData/Roaming/cPanel Hosting Deploy`). Guarded by `connections-store.lock` in the same directory.
+2. **Per-workspace `.hosting/`** under the resolved project root:
+   - `manifest.json` — local SHA-256 deployment baseline
+   - `remote-meta.json` — remote size/mtime observation baseline
+   - `protection-state.json` — accepted Protection decisions
+   - `manifest.lock`, `protection-state.lock`, `operation.lock` — concurrency locks
 
-- `connections.json` for shared connection configuration;
-- `manifest.json` for local deployment baselines;
-- remote baseline metadata;
-- Protection accepted-state data;
-- operation and state lock files.
+State writes use atomic temporary-file replacement. Read-modify-write transactions that concurrent MCP processes can touch are serialized with dedicated locks.
 
-Locks record ownership metadata and can recover stale locks when the recorded process is no longer alive. Lock cleanup verifies ownership so a process cannot remove a replacement lock created by another process.
+Locks record `operation`, `pid`, `createdAt`, and a `lockId`. A waiter may remove a lock only when the recorded PID is dead (`ESRCH`) and then create its own. Cleanup unlinks a lock only when the on-disk `lockId` still matches the owner that acquired it.
+
+`withOperationLock` (deploy, upload, sync, download, workspace-setup) runs only when Protection enables the `locks` setting. Manifest, connections-store, and protection-state locks always apply.
 
 ## Remote safety and recovery
 
@@ -93,6 +96,16 @@ The plugin uses cPanel API/Fileman capabilities available to the configured acco
 File bytes are fetched with authenticated Fileman `get_file_content` UAPI first (byte-preserving Latin-1 round-trip plus size validation). If that path fails, the server tries the legacy `/download` route and surfaces both errors when the fallback also fails. Writes stay inside the active workspace, reject symlink escapes, and refuse Cursor/plugin installation destinations. Manifest updates for successful files run under the manifest lock; failed files are reported without pretending the whole download succeeded.
 
 cPanel API requests use a 120-second timeout.
+
+### Workspace setup from hosting
+
+`cpanel_workspace_setup` is an onboarding path, not a general download:
+
+- Requires `confirm: true` and at least one enabled mapping.
+- Each local target must be missing or an empty directory; non-empty folders are rejected.
+- Remote mappings must sit under the connection `remoteRoot` (not the root itself).
+- Downloads use the legacy `/download` route with `wx` local creates; mappings persist only after a successful run.
+- For ongoing overwrite-capable pulls, use `cpanel_download` instead.
 
 ## Design principle
 

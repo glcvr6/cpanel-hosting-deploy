@@ -33,9 +33,15 @@ These actions should be tested only with recoverable data.
 
 Protection workflows can create local or remote backups before destructive operations. Backup retention is configurable. Backup failures are treated as safety events rather than silently ignored.
 
+## Confirmation keywords
+
+Destructive or overwrite paths require exact keywords (or a download `confirmationToken`), not free-form assent. See the catalog in `docs/COMMANDS.md`. Conflicts are never auto-resolved.
+
 ## State, locking, and crash recovery
 
-Persisted JSON state is written atomically using a temporary file followed by replacement. Shared read-modify-write transactions use dedicated file locks. Stale locks can be recovered only when their recorded owner process is no longer alive, and lock cleanup verifies an ownership token before removing a lock.
+Persisted JSON state is written atomically using a temporary file followed by replacement. Shared read-modify-write transactions use dedicated file locks. Stale locks can be recovered only when their recorded owner process is no longer alive, and lock cleanup verifies an ownership token (`lockId`) before removing a lock.
+
+Operation-level locking (`.hosting/operation.lock`) applies when Protection enables `locks`. Manifest, connections-store, and protection-state locks always serialize their transactions.
 
 Corrupt or unreadable persisted state fails closed rather than silently resetting safety decisions. Remote actions that depend on an earlier observation are revalidated immediately before the sensitive operation. Partial-success synchronization advances only the portion of the baseline that actually completed.
 

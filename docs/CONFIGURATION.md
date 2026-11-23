@@ -12,6 +12,8 @@ A connection consists of:
 
 The distributed plugin leaves these fields blank.
 
+Connections are stored outside the project at `%APPDATA%/cPanel Hosting Deploy/connections.json` (Windows `APPDATA`, else `~/AppData/Roaming/cPanel Hosting Deploy`), not under `.hosting/`.
+
 In v1, API tokens are encrypted and decrypted with Windows DPAPI. Adding or editing a live token therefore requires Windows. Connection metadata can still be inspected without returning the secret.
 
 ## Mappings
@@ -60,7 +62,7 @@ Protection is configured per connection:
 - `CUSTOM` — selected Protection groups;
 - `SECURED` — complete Protection policy.
 
-The settings command is `/cpanel-hosting-settings`. Related numeric settings include large-file threshold, retry attempts, report retention, and backup retention.
+The settings command is `/cpanel-hosting-settings`. Related numeric settings include large-file threshold, retry attempts, report retention, and backup retention. The `operationSafety` group includes `locks`; when Protection is `OFF`, deploy/sync/download skip `.hosting/operation.lock` while manifest and connections-store locks still apply.
 
 ## Credentials
 

@@ -59,8 +59,25 @@ Registered tools in `server/cpanel-mcp.js` (summarized; schemas are authoritativ
 
 Details: `commands/cpanel-remote-download.md`, `docs/ARCHITECTURE.md`, `docs/TROUBLESHOOTING.md`.
 
+### Confirmation keywords (exact strings)
+
+These are required by the MCP schemas when Protection (or the workflow itself) demands an explicit keyword. Case must match unless noted:
+
+| Workflow | When | Keyword / token |
+|---|---|---|
+| `cpanel_deploy` | Protection overwrite for local `CHANGED` uploads | `OVERWRITE` (`confirmation`) |
+| `cpanel_deploy` | Per-file remote delete of a local `DELETED` path | `DELETE` (`deletionActions[].confirmation`) |
+| `cpanel_local_upload` | Protection overwrite of existing remote files | `OVERWRITE` (`confirmation`) |
+| `cpanel_remote_sync` | Sync a `REMOTE CHANGED` path | `OVERWRITE_LOCAL` (`actions[].confirmation`) |
+| `cpanel_remote_sync` | Sync a `REMOTE DELETED` path | `DELETE_LOCAL` (`actions[].confirmation`) |
+| `cpanel_download` | Second-step write after preview | matching `confirmationToken` + `confirm: true` |
+| `cpanel_workspace_setup` | Populate empty local folders from remote | `confirm: true` only (no keyword) |
+
+`CONFLICT` paths are never auto-resolved. Prefer `commands/*.md` for the agent-facing procedure around each keyword.
+
 ## Related docs
 
-- `docs/ARCHITECTURE.md` — runtime layout and download transport
+- `docs/ARCHITECTURE.md` — runtime layout, state files, download transport
 - `docs/CONFIGURATION.md` — connections, mappings, excludes
 - `docs/SAFETY.md` — confirmation and fail-closed rules
+- `docs/TROUBLESHOOTING.md` — locks, keywords, onboarding pitfalls
