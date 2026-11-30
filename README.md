@@ -119,9 +119,9 @@ Protection is configured per connection.
 | `CUSTOM` | Enable selected Protection groups. |
 | `SECURED` | Enable the complete Protection policy. |
 
-Protection groups cover areas such as change detection, content verification, conflict handling, backups, operation safety, destructive-operation protection, accepted state, and reporting.
+Protection groups cover change detection, content verification, conflict handling, backups, operation safety, destructive-operation protection, accepted state, and reporting. Exact key names and setting defaults are listed in [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md).
 
-The default remains `OFF` for backward compatibility.
+The default remains `OFF` for backward compatibility. Note that `/cpanel-local-status` uses the `cpanel_deploy_plan` MCP tool (there is no `cpanel_local_status` tool).
 
 ### Important maturity note
 

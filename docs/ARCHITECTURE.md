@@ -60,6 +60,12 @@ State lives in two places:
    - `protection-state.json` — accepted Protection decisions
    - `manifest.lock`, `protection-state.lock`, `operation.lock` — concurrency locks
 
+Related workspace artifacts (ignored by Protection path filters so they do not re-enter plans):
+
+- `sync-backup/` — local pre-destructive backups
+- `sync-reports/` — operation reports when reporting is enabled
+- remote `.cpanel-sync-backup/` — remote backup tree under the connection
+
 State writes use atomic temporary-file replacement. Read-modify-write transactions that concurrent MCP processes can touch are serialized with dedicated locks.
 
 Locks record `operation`, `pid`, `createdAt`, and a `lockId`. A waiter may remove a lock only when the recorded PID is dead (`ESRCH`) and then create its own. Cleanup unlinks a lock only when the on-disk `lockId` still matches the owner that acquired it.
@@ -80,7 +86,7 @@ v1.11.0 adds a policy layer around the existing core workflows:
 - `CUSTOM` — selected Protection groups;
 - `SECURED` — complete Protection policy.
 
-The Protection layer is intentionally designed so the core deployment engine remains separate from policy decisions.
+The Protection layer is intentionally designed so the core deployment engine remains separate from policy decisions. Exact group/key names, defaults, and clamps are catalogued in `docs/CONFIGURATION.md`.
 
 ## Remote operations
 

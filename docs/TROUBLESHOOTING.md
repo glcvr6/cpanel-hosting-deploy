@@ -109,3 +109,11 @@ It never falls back to `process.cwd()`, because that can be Cursor's installatio
 **Cause:** Onboarding only fills missing or empty local directories and never overwrites an existing project. Remote paths must be under (not equal to) the connection `remoteRoot`.
 
 **What to do:** Use an empty local folder for first-time pull, or map an existing project with `/cpanel-hosting-connections` and use `cpanel_download` / remote sync for subsequent updates.
+
+## Local status tool not found
+
+**Symptom:** An agent looks for an MCP tool named `cpanel_local_status` and fails.
+
+**Cause:** `/cpanel-local-status` is a slash command only. Its MCP entry point is `cpanel_deploy_plan`, which returns NEW/CHANGED/UNCHANGED/DELETED without mutating hosting.
+
+**What to do:** Call `cpanel_deploy_plan` for the selected connection. See `commands/cpanel-local-status.md` and `docs/COMMANDS.md`.

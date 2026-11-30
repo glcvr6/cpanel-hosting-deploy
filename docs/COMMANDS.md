@@ -18,6 +18,22 @@
 
 Command Markdown under `commands/` is the agent-facing procedure for each slash command. Prefer those files when changing operator wording.
 
+## Slash command → MCP tool
+
+There is no separate `cpanel_local_status` MCP tool. Slash commands map to tools as follows (verified in `commands/*.md` and `server/cpanel-mcp.js`):
+
+| Slash command | Primary MCP tool(s) |
+|---|---|
+| `/cpanel`, `/cpanel-hosting-help` | `cpanel_help` |
+| `/cpanel-hosting-config`, `/cpanel-hosting-connections` | connection/mapping tools + `cpanel_workspace_state` / `cpanel_workspace_setup` |
+| `/cpanel-hosting-settings` | `cpanel_get_settings`, `cpanel_set_settings` |
+| `/cpanel-local-status` | `cpanel_deploy_plan` (read-only plan; never mutates hosting) |
+| `/cpanel-local-deploy` | `cpanel_deploy` (often after `cpanel_deploy_plan`) |
+| `/cpanel-local-upload` | `cpanel_local_upload` |
+| `/cpanel-remote-status` | `cpanel_remote_status` |
+| `/cpanel-remote-sync` | `cpanel_remote_sync` |
+| `/cpanel-remote-download` | `cpanel_download` |
+
 ## High-level status categories
 
 Local-oriented workflows use `UNCHANGED`, `CHANGED`, `NEW`, and `DELETED`.

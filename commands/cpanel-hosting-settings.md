@@ -13,6 +13,8 @@ Use `cpanel_get_settings` and `cpanel_set_settings`.
 
 Protection is stored per connection. Default mode is OFF for backward compatibility.
 
-Custom groups: Change Detection, Content Verification, Conflict Protection, Backup Protection, Operation Safety, Destructive Action Protection, Accepted State, and Reporting.
+Custom groups (exact keys in `docs/CONFIGURATION.md`): Change Detection, Content Verification, Conflict Protection, Backup Protection, Operation Safety, Destructive Action Protection, Accepted State, and Reporting.
 
-Default large-file threshold: 3 MB; configurable per connection.
+When setting `CUSTOM` mode, pass boolean keys under `protection` (for example `locks`, `overwriteConfirmation`). Keys default to enabled; set a key to `false` to disable it.
+
+Default large-file threshold: 3 MB (`largeFileThresholdMB` on `cpanel_set_settings`); retry attempts default to 3 (clamped 1–10); backup/report retention default to 10.

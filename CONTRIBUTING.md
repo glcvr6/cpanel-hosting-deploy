@@ -9,8 +9,9 @@ This project is a Cursor plugin that can modify local and remote files. Contribu
 1. Read `README.md` and `docs/ARCHITECTURE.md`.
 2. Read `docs/SAFETY.md` before changing synchronization or destructive-operation behavior.
 3. Read `docs/PROTECTION-TESTING.md` before changing Protection logic.
-4. Never commit cPanel credentials, API tokens, customer data, production paths, private logs, or generated secrets.
-5. Test against a disposable/non-production cPanel account whenever possible.
+4. Skim `docs/TROUBLESHOOTING.md` and `docs/COMMANDS.md` for slash-command → MCP tool mapping (local status uses `cpanel_deploy_plan`).
+5. Never commit cPanel credentials, API tokens, customer data, production paths, private logs, or generated secrets.
+6. Test against a disposable/non-production cPanel account whenever possible.
 
 ## Development
 
@@ -21,9 +22,12 @@ Run the local checks:
 ```bash
 node --check server/cpanel-mcp.js
 node tests/validate-plugin.js
+for f in tests/*.js; do node "$f"; done
 ```
 
-If you add or change behavior, update the relevant documentation and test matrix.
+CI currently runs the syntax check plus `tests/validate-plugin.js` on Node.js 20 and 22. The remaining `tests/*.js` files are source/behavior regression guards—run them locally before opening a PR that touches `server/cpanel-mcp.js`.
+
+If you add or change behavior, update the relevant documentation (`docs/`, `commands/`, `CHANGELOG.md` as needed) and `docs/TEST-MATRIX.md`.
 
 ## Pull requests
 
