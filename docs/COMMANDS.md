@@ -16,7 +16,7 @@
 | `/cpanel-remote-sync` | Reconcile remote changes into local state |
 | `/cpanel-remote-download` | Explicit remote-to-local download |
 
-Command Markdown under `commands/` is the agent-facing procedure for each slash command. Prefer those files when changing operator wording.
+Command Markdown under `commands/` is the agent-facing procedure for each slash command. Matching Cursor skills under `skills/*/SKILL.md` should stay aligned with those procedures and the MCP tool mapping below. Prefer `commands/` when changing operator wording.
 
 ## Slash command → MCP tool
 
@@ -77,17 +77,17 @@ Details: `commands/cpanel-remote-download.md`, `docs/ARCHITECTURE.md`, `docs/TRO
 
 ### Confirmation keywords (exact strings)
 
-These are required by the MCP schemas when Protection (or the workflow itself) demands an explicit keyword. Case must match unless noted:
+These are required by the MCP schemas when Protection (or the workflow itself) demands an explicit keyword:
 
-| Workflow | When | Keyword / token |
-|---|---|---|
-| `cpanel_deploy` | Protection overwrite for local `CHANGED` uploads | `OVERWRITE` (`confirmation`) |
-| `cpanel_deploy` | Per-file remote delete of a local `DELETED` path | `DELETE` (`deletionActions[].confirmation`) |
-| `cpanel_local_upload` | Protection overwrite of existing remote files | `OVERWRITE` (`confirmation`) |
-| `cpanel_remote_sync` | Sync a `REMOTE CHANGED` path | `OVERWRITE_LOCAL` (`actions[].confirmation`) |
-| `cpanel_remote_sync` | Sync a `REMOTE DELETED` path | `DELETE_LOCAL` (`actions[].confirmation`) |
-| `cpanel_download` | Second-step write after preview | matching `confirmationToken` + `confirm: true` |
-| `cpanel_workspace_setup` | Populate empty local folders from remote | `confirm: true` only (no keyword) |
+| Workflow | When | Keyword / token | Match rule |
+|---|---|---|---|
+| `cpanel_deploy` | Protection overwrite for local `CHANGED` uploads | `OVERWRITE` (`confirmation`) | Case-insensitive |
+| `cpanel_deploy` | Per-file remote delete of a local `DELETED` path | `DELETE` (`deletionActions[].confirmation`) | Exact |
+| `cpanel_local_upload` | Protection overwrite of existing remote files | `OVERWRITE` (`confirmation`) | Case-insensitive |
+| `cpanel_remote_sync` | Sync a `REMOTE CHANGED` path | `OVERWRITE_LOCAL` (`actions[].confirmation`) | Exact |
+| `cpanel_remote_sync` | Sync a `REMOTE DELETED` path | `DELETE_LOCAL` (`actions[].confirmation`) | Exact |
+| `cpanel_download` | Second-step write after preview | matching `confirmationToken` + `confirm: true` | Exact token |
+| `cpanel_workspace_setup` | Populate empty local folders from remote | `confirm: true` only (no keyword) | Boolean |
 
 `CONFLICT` paths are never auto-resolved. Prefer `commands/*.md` for the agent-facing procedure around each keyword.
 
