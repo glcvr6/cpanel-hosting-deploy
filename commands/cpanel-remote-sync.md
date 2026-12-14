@@ -13,11 +13,13 @@ Workflow:
 4. After the user chooses actions, call `cpanel_remote_sync` again with `confirm=true` and explicit per-file actions.
 
 Rules:
+- Sync candidates are REMOTE NEW, REMOTE CHANGED, and REMOTE DELETED only.
+- REMOTE UNTRACKED is reported for awareness and is never a sync action target.
 - REMOTE NEW -> `sync` downloads the remote file to its mapped local path.
 - REMOTE CHANGED -> `sync` requires confirmation `OVERWRITE_LOCAL`.
 - REMOTE DELETED -> `sync` requires confirmation `DELETE_LOCAL`.
 - `keep` leaves the local file untouched.
 - CONFLICT is never overwritten automatically.
 - Never use shell commands or edit the plugin source.
-- The MCP tool refreshes the remote state immediately before every sync decision.
-- The local SHA-256 manifest is updated only after a successful sync operation.
+- The MCP tool refreshes the remote state immediately before every sync decision with `advanceBaseline:false`.
+- The local SHA-256 manifest and remote baseline advance only for successfully synced paths.

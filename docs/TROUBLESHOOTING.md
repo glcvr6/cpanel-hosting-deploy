@@ -29,6 +29,18 @@ It never falls back to `process.cwd()`, because that can be Cursor's installatio
 
 **What to do:** Keep unused mappings disabled rather than deleting manifest history. Re-enable a mapping only when you intend to compare that folder again.
 
+## REMOTE UNTRACKED will not sync
+
+**Symptom:** Remote status lists `REMOTE UNTRACKED` files, but `/cpanel-remote-sync` has no sync candidate for them (or keeps reporting them after a clean protected status).
+
+**Cause:** Untracked remote files are preserved by design. Sync candidates are only `REMOTE NEW`, `REMOTE CHANGED`, and `REMOTE DELETED`. `REMOTE UNTRACKED` usually means the file was already on hosting when the first remote baseline was established and is not in the local SHA-256 manifest. With Protection `OFF`, untracked files also block quiet baseline accept on status; with `CUSTOM`/`SECURED`, a clean status can accept the remote observation while still listing untracked files.
+
+**What to do:**
+
+- Treat untracked remote files as intentional hosting content unless you deliberately download/map them.
+- To bring a specific remote path under local tracking, map it and use `/cpanel-remote-download` or an explicit sync of a later `REMOTE NEW` after the baseline exists.
+- Do not expect remote sync to delete or overwrite untracked remote content.
+
 ## Download preview rejected / confirmation token invalid
 
 **Symptom:** `cpanel_download` keeps returning `requiresConfirmation`, or approving once does not complete the download.

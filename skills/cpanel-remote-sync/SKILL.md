@@ -11,6 +11,7 @@ First call with `confirm=false` and no actions. The tool performs a fresh remote
 Only after the user chooses actions, call the tool with `confirm=true` and explicit `{path, action, confirmation}` values where required.
 
 Safety:
+- Sync candidates are REMOTE NEW / CHANGED / DELETED only; REMOTE UNTRACKED is informational.
 - REMOTE CHANGED requires `OVERWRITE_LOCAL`.
 - REMOTE DELETED requires `DELETE_LOCAL`.
 - `keep` performs no local change.

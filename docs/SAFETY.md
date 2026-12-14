@@ -6,7 +6,7 @@ The plugin is designed around several principles:
 
 1. **No credentials in the repository.** Connection fields are blank in the distributed plugin.
 2. **No silent destructive reconciliation.** Deletion and overwrite decisions require explicit user action under the applicable workflow.
-3. **Remote-only content is not automatically removed.** Untracked remote files remain untouched unless explicitly selected.
+3. **Remote-only content is not automatically removed.** `REMOTE UNTRACKED` files remain untouched; remote sync never offers them as sync candidates.
 4. **Conflicts are surfaced.** The plugin does not silently choose local or remote content when both sides diverged.
 5. **Partial success is reported.** Successful files can be recorded without pretending failed operations succeeded.
 6. **Baseline state matters.** SHA-256 tracking is used to avoid treating every existing remote file as new.

@@ -101,13 +101,13 @@ Full details: [`docs/COMMANDS.md`](docs/COMMANDS.md).
 
 ### Remote status
 
-- **REMOTE NEW** — remote exists, local is missing.
-- **REMOTE CHANGED** — tracked remote content differs from the local/baseline state.
+- **REMOTE NEW** — remote appeared after the remote baseline and is not tracked locally.
+- **REMOTE CHANGED** — tracked remote size/mtime differs from the remote metadata baseline.
 - **REMOTE DELETED** — local tracked file exists, remote file is missing.
-- **REMOTE UNTRACKED** — remote content exists but is outside the local tracked baseline.
+- **REMOTE UNTRACKED** — remote content exists outside the local tracked baseline (preserved; not a sync candidate).
 - **CONFLICT** — local and remote both diverged from the shared baseline.
 
-The system does not silently treat remote-only files as disposable content.
+The system does not silently treat remote-only files as disposable content. See [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) for status and sync pitfalls.
 
 ## Protection
 

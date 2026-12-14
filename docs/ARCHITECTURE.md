@@ -41,13 +41,15 @@ The plugin maintains a local manifest under `.hosting/manifest.json`. The manife
 
 Remote status additionally distinguishes:
 
-- `REMOTE NEW` — remote file exists, local file is absent;
-- `REMOTE CHANGED` — tracked local file differs from the remote baseline/content;
+- `REMOTE NEW` — remote file appeared after the saved remote baseline and is not tracked locally;
+- `REMOTE CHANGED` — tracked remote size/mtime differs from the remote metadata baseline;
 - `REMOTE DELETED` — tracked local file exists but the remote file is gone;
-- `REMOTE UNTRACKED` — remote file exists outside the tracked local baseline;
-- `CONFLICT` — local and remote both diverged from the shared baseline.
+- `REMOTE UNTRACKED` — remote file exists outside the tracked local baseline (commonly files already present when the first remote baseline was established);
+- `CONFLICT` — local and remote both diverged from the shared baseline, or an untracked remote path already has a local file.
 
 Local and remote status compare only paths that belong to **currently enabled** folder mappings. Manifest entries for disabled mappings are retained but skipped so unrelated folders cannot block status.
+
+`cpanel_remote_status` may update `.hosting/remote-meta.json` when `advanceBaseline` is allowed and no actionable differences remain. With Protection `OFF`, `REMOTE UNTRACKED` counts as a difference and blocks that quiet baseline accept. With `CUSTOM`/`SECURED`, untracked-only results do not block baseline accept so a clean protected status can still record the observation while continuing to report untracked files. `cpanel_remote_sync` always refreshes comparison with `advanceBaseline:false`, and its sync candidates are only `REMOTE NEW`, `REMOTE CHANGED`, and `REMOTE DELETED` — never `REMOTE UNTRACKED` or `CONFLICT`.
 
 ## Persisted state and concurrency
 

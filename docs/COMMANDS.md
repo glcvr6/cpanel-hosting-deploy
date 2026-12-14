@@ -42,6 +42,8 @@ Remote-oriented workflows use `REMOTE NEW`, `REMOTE CHANGED`, `REMOTE DELETED`, 
 
 Status tools only evaluate currently enabled mappings. See `docs/CONFIGURATION.md`.
 
+`REMOTE UNTRACKED` is reported by `cpanel_remote_status` / `cpanel_remote_sync` summaries for awareness, but it is not a sync action target. Sync actions apply only to `REMOTE NEW`, `REMOTE CHANGED`, and `REMOTE DELETED`. Conflicts stay manual.
+
 ## MCP tools
 
 Registered tools in `server/cpanel-mcp.js` (summarized; schemas are authoritative):
